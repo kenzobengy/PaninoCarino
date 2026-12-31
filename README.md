@@ -4,7 +4,7 @@ Gioco arcade nel labirinto: scappa dalle scimmiette, mangia la lumachina e poi m
 
 **Gioca subito:** https://kenzobengy.github.io/PaninoCarino/
 
-- 5 livelli: Giungla, Ghiaccio, Lava, Tempio buio, Spazio
+- 6 livelli: Giungla, Ghiaccio, Lava, Tempio buio, Spazio, Tornado
 - Due visuali: dall'alto oppure dagli occhi di PaninoCarino, con il radar
 - Computer, telefono e Wii (Homebrew Channel)
 
