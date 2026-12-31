@@ -1,0 +1,9 @@
+// giocatore automatico: serve solo per le prove
+static int bot(void) { static u8_ D[MH][MW]; if (P1.lkf) return 0; bfs(D, P1.x, P1.z, 1); int cx = P1.x, cz = P1.z, bk = -1; if (P1.d >= 0) { nextc(P1.x, P1.z, P1.d, &cx, &cz); bk = (P1.d + 2) & 3; } int best = -1; float bs = -1e9f; static u8_ S[MH][MW], M[4][MH][MW];
+  static float tick; for (int d = 0; d < 4; d++) { int nx, nz; if (!nextc(cx, cz, d, &nx, &nz) || rock[nz][nx] || (lavag[nz][nx] && lavaph(lavag[nz][nx]))) continue; bfs(S, nx, nz, 1); float s = 0; if (tsn > 1) { int m = 200; for (int i = 0; i < nmk; i++) if (MK_[i].alive && S[MK_[i].z][MK_[i].x] < m) m = S[MK_[i].z][MK_[i].x]; s = -m; } else { int m = 200, k = 200; for (int i = 0; i < 4; i++) if (sn[i].k && S[sn[i].z][sn[i].x] < k) k = S[sn[i].z][sn[i].x]; for (int i = 0; i < nmk; i++) if (MK_[i].alive) { int q = S[MK_[i].z][MK_[i].x]; if (q < m) m = q; if (q < 5) s -= (5 - q) * 6; } s -= k * 1.2f; if (m < 2) s -= 40; } if (d == P1.d) s += .4f; if (d == bk) s -= 1.5f; if (s > bs) bs = s, best = d; }
+  if (best < 0) return 0; if (!fp) return B_UP << best; P1.want = best; return 0; }
+int bot_lev(void) { return lev; } int bot_lives(void) { return lives; } int bot_score(void) { return score; } int bot_left(void) { int n = 0; for (int i = 0; i < nmk; i++) n += MK_[i].alive; return n; }
+#ifndef __wasm__
+#include <stdio.h>
+void bot_dump(void) { printf("P %d %d d%d want%d v%.2f t%.2f tsn%.1f\n", P1.x, P1.z, P1.d, P1.want, P1.v, P1.t, tsn); for (int i = 0; i < nmk; i++) if (MK_[i].alive) printf("M%d %d,%d d%d t%.2f stop%d stun%.1f dist %d\n", i, MK_[i].x, MK_[i].z, MK_[i].d, MK_[i].t, MK_[i].stop, MK_[i].stun, dist[MK_[i].z][MK_[i].x]); for (int i = 0; i < 4; i++) printf("L%d %d,%d ", sn[i].k, sn[i].x, sn[i].z); for (int z = 0; z < H; z++) { printf("\n"); for (int x = 0; x < W; x++) putchar(G[z][x] ? 35 : lavag[z][x] ? 48 + lavag[z][x] : pit[z][x] ? 79 : 46); } printf("\n"); }
+#endif

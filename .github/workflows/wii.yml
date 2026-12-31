@@ -1,0 +1,23 @@
+name: Wii
+on: { push: { branches: [main], paths: ['src/**', 'wii/**', '.github/**'] } }
+concurrency: { group: wii, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  wii:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: compila
+        run: |
+          mkdir -p esito; docker run --rm -v $PWD:/w -w /w devkitpro/devkitppc:20230622 bash -c "./wii/build.sh && X='-DAUTOTEST -DBOT' B=out/wiit ./wii/build.sh; chmod -R a+rwX out" > esito/compila.txt 2>&1 || echo KO >> esito/compila.txt; cp out/wii/boot.dol esito/ || true
+      - name: dolphin
+        timeout-minutes: 25
+        if: ${{ hashFiles('out/wiit/boot.dol') != '' }}
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb imagemagick flatpak mtools dosfstools >/dev/null 2>&1
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; sudo flatpak install -y --noninteractive flathub org.DolphinEmu.dolphin-emu >/dev/null 2>&1 || true
+          bash wii/prova.sh >> esito/prova.txt 2>&1 || true
+      - name: esito
+        if: always()
+        run: |
+          cd esito; git init -q -b wii-esito; git config user.name ci; git config user.email ci@x; git add -A; git commit -qm esito; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} wii-esito

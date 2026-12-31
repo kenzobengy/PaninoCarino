@@ -1,0 +1,3 @@
+#include <stddef.h>
+__attribute__((no_builtin)) void *memset(void *d, int c, size_t n) { unsigned char *p = d; while (((size_t)p & 3) && n) *p++ = c, n--; unsigned v = (c & 255) * 0x01010101u, *q = (unsigned *)p; while (n >= 4) *q++ = v, n -= 4; p = (unsigned char *)q; while (n--) *p++ = c; return d; }
+__attribute__((no_builtin)) void *memcpy(void *d, const void *s, size_t n) { unsigned char *p = d; const unsigned char *q = s; if (!(((size_t)p | (size_t)q) & 3)) { unsigned *a = d; const unsigned *b = s; while (n >= 4) *a++ = *b++, n -= 4; p = (void *)a; q = (void *)b; } while (n--) *p++ = *q++; return d; }
