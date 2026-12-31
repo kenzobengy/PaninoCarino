@@ -15,7 +15,7 @@ const VS=`#version 300 es
 precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec4 n;layout(location=2)in vec4 c;uniform vec4 M[3],W[3],P;uniform vec4 T;out vec3 wp,nn,op;out vec4 col;flat out int mt;out float dz;
 void main(){vec4 v=vec4(p,1.);wp=vec3(dot(M[0],v),dot(M[1],v),dot(M[2],v));vec3 m=n.xyz;nn=vec3(dot(M[0].xyz,m),dot(M[1].xyz,m),dot(M[2].xyz,m));vec4 w=vec4(wp,1.);vec3 e=vec3(dot(W[0],w),dot(W[1],w),dot(W[2],w));dz=-e.z;mt=int(n.w*127.+.5);op=p;col=c*T;gl_Position=vec4(e.x*P.x,e.y*P.y,(P.w+P.z)/(P.z-P.w)*e.z+2.*P.w*P.z/(P.z-P.w),-e.z);}`;
 const FS=`#version 300 es
-precision highp float;in vec3 wp,nn,op;in vec4 col;flat in int mt;in float dz;uniform vec4 L,F,E;uniform vec3 eye;uniform int emi,world;out vec4 o;
+precision highp float;in vec3 wp,nn,op;in vec4 col;flat in int mt;in float dz;uniform vec4 L,F,E,TL[6];uniform int tn;uniform vec3 eye;uniform int emi,world;out vec4 o;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.28+ns(p*4.3+3.)*.17;}
@@ -41,18 +41,18 @@ else if(mt==16){vec2 q=an.y>.6?u.yx:u;float f1=ns(q*vec2(5.,60.)),f2=ns(q*vec2(9
 else spec=.32;
 vec3 S=normalize(vec3(-.35,.85,.45));float d=max(dot(N,S),0.),hm=N.y*.5+.5;vec3 sk=world==0?vec3(.55,.66,.75):world==1?vec3(.5,.62,.85):world==2?vec3(.55,.4,.42):world==3?vec3(.5,.45,.5):world==4?vec3(.5,.5,.8):vec3(.6);vec3 sc=world==2?vec3(1.,.78,.62):world==3?vec3(1.,.85,.6):vec3(1.,.97,.9);
 vec3 c=a*(sk*(.45+.55*hm)+sc*d*.75);c+=sc*spec*pow(max(dot(N,normalize(S+V)),0.),gl);c+=a*pow(1.-max(dot(N,V),0.),3.)*.25;
-float r=distance(wp,L.xyz)/L.w,k=clamp(2./(1.+r*r)-1.,0.,1.);k=k*(1.6-.6*k);c*=E.y+(1.-E.y)*k*(world==3?vec3(1.12,1.,.8):vec3(1));c+=em;
+float r=distance(wp,L.xyz)/L.w,k=clamp(2./(1.+r*r)-1.,0.,1.);for(int i=0;i<tn;i++){float q=distance(wp,TL[i].xyz)/TL[i].w,j=clamp(2./(1.+q*q)-1.,0.,1.);if(j>0.){c*=mix(vec3(1),vec3(1.12,.98,.8),j*(1.-k));k=max(k,j);}}k=k*(1.6-.6*k);c*=E.y+(1.-E.y)*k*(world==3?vec3(1.12,1.,.8):vec3(1));c+=em;
 if(F.w>0.)c=mix(c,F.rgb*(.3+.7*k),1.-exp(-dz*F.w));o=vec4(c,col.a);}`;
 const V2=`#version 300 es
 layout(location=0)in vec2 p;layout(location=1)in vec4 c;uniform vec2 s;out vec4 k;void main(){k=c;gl_Position=vec4(p.x/s.x*2.-1.,1.-p.y/s.y*2.,0.,1.);}`,F2=`#version 300 es
 precision mediump float;in vec4 k;out vec4 o;void main(){o=k;}`;
 const prog=(a,b)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,a],[gl.FRAGMENT_SHADER,b]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error('shader',gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p};
-const p3=prog(VS,FS),p2=prog(V2,F2),U={};for(const n of['M','W','P','T','L','F','E','eye','emi','world'])U[n]=gl.getUniformLocation(p3,n);const u2=gl.getUniformLocation(p2,'s');
+const p3=prog(VS,FS),p2=prog(V2,F2),U={};for(const n of['M','W','P','T','L','F','E','eye','emi','world','TL','tn'])U[n]=gl.getUniformLocation(p3,n);const u2=gl.getUniformLocation(p2,'s');
 const va=[],vb=[],b2=gl.createBuffer(),v2=gl.createVertexArray();gl.bindVertexArray(v2);gl.bindBuffer(gl.ARRAY_BUFFER,b2);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,12,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,true,12,8);
 let X,mem,cur=0,vw=1,vh=1,lastF=-1,nd=0;const f32=(p,n)=>new Float32Array(mem.buffer,p,n);
-const setF=f=>{if(f===lastF)return;lastF=f;gl.uniform1i(U.emi,f&1);if(f&6){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,f&4?gl.ONE:gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);gl.depthMask(!(f&8))};
+const setF=f=>{if(f===lastF)return;lastF=f;gl.uniform1i(U.emi,f&1);if(f&6){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,f&4?gl.ONE:gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);gl.depthMask(!(f&24));if(f&16)gl.disable(gl.DEPTH_TEST);else gl.enable(gl.DEPTH_TEST)};
 // ---- suono ----
-let ac=null,master;const raw=[],bufs=[],on={};const mk=()=>{if(ac){if(ac.state!=='running')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=.8;const cp=ac.createDynamicsCompressor();master.connect(cp);cp.connect(ac.destination);raw.forEach((r,i)=>{const b=ac.createBuffer(1,r.d.length,r.hz);b.getChannelData(0).set(r.d);bufs[i]=b})};
+let ac=null,master,pan=0;const raw=[],bufs=[],on={};const mk=()=>{if(ac){if(ac.state!=='running')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=.8;const cp=ac.createDynamicsCompressor();master.connect(cp);cp.connect(ac.destination);raw.forEach((r,i)=>{const b=ac.createBuffer(1,r.d.length,r.hz);b.getChannelData(0).set(r.d);bufs[i]=b})};
 const store={get(){try{return localStorage.getItem('paninocarino')||''}catch(e){return window._pc||''}},set(s){window._pc=s;try{localStorage.setItem('paninocarino',s)}catch(e){}}};
 const M=Math,env={sinf:M.sin,cosf:M.cos,atan2f:M.atan2,powf:M.pow,exp2f:x=>M.pow(2,x),fmodf:(a,b)=>a%b,tanf:M.tan,expf:M.exp,logf:M.log,sqrtf:M.sqrt,floorf:M.floor,fabsf:M.abs,
 g_mesh(s,p,nl,n){if(!va[s]){va[s]=gl.createVertexArray();vb[s]=gl.createBuffer();gl.bindVertexArray(va[s]);gl.bindBuffer(gl.ARRAY_BUFFER,vb[s]);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.BYTE,true,20,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,20,16)}gl.bindBuffer(gl.ARRAY_BUFFER,vb[s]);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(mem.buffer,p,n*20),gl.STATIC_DRAW)},
@@ -60,11 +60,12 @@ g_begin(){gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT
 g_clearz(){gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);lastF=-1},
 g_cam(x,y,n,f,v){gl.useProgram(p3);cur=3;lastF=-1;gl.enable(gl.DEPTH_TEST);const w=f32(v,12);gl.uniform4fv(U.W,w);gl.uniform4f(U.P,x,y,n,f);gl.uniform3f(U.eye,-(w[0]*w[3]+w[4]*w[7]+w[8]*w[11]),-(w[1]*w[3]+w[5]*w[7]+w[9]*w[11]),-(w[2]*w[3]+w[6]*w[7]+w[10]*w[11]))},
 g_env(x,y,z,r,a,fc,fd,t,w){gl.uniform4f(U.L,x,y,z,r);gl.uniform4f(U.F,(fc>>>24)/255,(fc>>>16&255)/255,(fc>>>8&255)/255,fd);gl.uniform4f(U.E,t%3600,a,0,0);gl.uniform1i(U.world,w)},
+g_lights(p,n){gl.uniform1i(U.tn,n);if(n)gl.uniform4fv(U.TL,f32(p,n*4))},
 g_draw(s,a,n,m,t,f){setF(f);gl.uniform4fv(U.M,f32(m,12));gl.uniform4f(U.T,(t>>>24)/255,(t>>>16&255)/255,(t>>>8&255)/255,(t&255)/255);gl.bindVertexArray(va[s]);gl.drawArrays(gl.TRIANGLES,a,n);nd++},
 g_2d(w,h){vw=w;vh=h;gl.useProgram(p2);cur=2;gl.uniform2f(u2,w,h);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND)},
 g_tris2(p,n,add){gl.useProgram(p2);gl.uniform2f(u2,vw,vh);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(v2);gl.bindBuffer(gl.ARRAY_BUFFER,b2);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(mem.buffer,p,n*12),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,n)},
 a_set(s,p,n,hz){const i=new Int16Array(mem.buffer,p,n),d=new Float32Array(n);for(let k=0;k<n;k++)d[k]=i[k]/32768;raw[s]={d,hz}},
-a_play(s,v,r){(window._snd||(window._snd=[])).push(s);if(!ac||ac.state!=='running'||!bufs[s])return;const b=ac.createBufferSource(),g=ac.createGain();b.buffer=bufs[s];b.playbackRate.value=r;g.gain.value=v;b.connect(g);g.connect(master);b.start();on[s]=b},p_area(){},a_stop(s){try{on[s]&&on[s].stop()}catch(e){}},
+a_pan(p){pan=p},p_quit(){},a_play(s,v,r){(window._snd||(window._snd=[])).push(s);if(!ac||ac.state!=='running'||!bufs[s])return;const b=ac.createBufferSource(),g=ac.createGain();b.buffer=bufs[s];b.playbackRate.value=r;g.gain.value=v;b.connect(g);if(pan&&ac.createStereoPanner){const q=ac.createStereoPanner();q.pan.value=pan;g.connect(q);q.connect(master)}else g.connect(master);pan=0;b.start();on[s]=b},p_area(){},a_stop(s){try{on[s]&&on[s].stop()}catch(e){}},
 p_save(p,n){store.set(new TextDecoder().decode(new Uint8Array(mem.buffer,p,n).slice()))},p_load(p,m){const b=new TextEncoder().encode(store.get()).slice(0,m);new Uint8Array(mem.buffer,p,b.length).set(b);return b.length},p_rumble(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g&&g.vibrationActuator);if(g)g.vibrationActuator.playEffect('dual-rumble',{duration:ms,weakMagnitude:.6,strongMagnitude:.5}).catch(()=>{})}};
 X=(await WebAssembly.instantiate(bytes,{env})).instance.exports;mem=X.memory;
 let touch=Q.has('touch')||matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches,scale=1;const size=()=>{const d=Math.min(devicePixelRatio||1,2)*scale;cv.width=Math.max(2,innerWidth*d|0);cv.height=Math.max(2,innerHeight*d|0);gl.viewport(0,0,cv.width,cv.height);X.core_aspect(cv.width/cv.height)};

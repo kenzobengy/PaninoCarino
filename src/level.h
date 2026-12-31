@@ -5,9 +5,9 @@ typedef struct { const char *name, *tip; int w, h, nm; float R; unsigned seed; f
 #define NLEV 6
 static const Lev LV[NLEV] = {
   { "GIUNGLA", "AGGRAPPATI ALLE LIANE!", 19, 13, 4, 60, 77, 2.75f, 9.5f, 0x4fb4e8ff, 0xc8f0c0ff },
-  { "GHIACCIO", "ATTENTO, SI SCIVOLA!", 23, 13, 5, 7.5f, 1234, 2.7f, 9.5f, 0x1a3a70ff, 0x7fb8e8ff },
-  { "LAVA", "SE LAMPEGGIA, SCAPPA!", 23, 15, 6, 5.2f, 991, 3.0f, 8.5f, 0x200810ff, 0x7a2410ff },
-  { "TEMPIO BUIO", "GUARDATI INTORNO...", 27, 15, 7, 3.5f, 4242, 3.05f, 8.5f, 0x05040cff, 0x181028ff },
+  { "GHIACCIO", "ATTENTO, SI SCIVOLA!", 23, 13, 5, 9, 1234, 2.7f, 9.5f, 0x1a3a70ff, 0x7fb8e8ff },
+  { "LAVA", "SE LAMPEGGIA, SCAPPA!", 23, 15, 6, 7.2f, 991, 3.0f, 8.5f, 0x200810ff, 0x7a2410ff },
+  { "TEMPIO BUIO", "ACCENDI LE TORCE!", 27, 15, 7, 5.8f, 4242, 3.05f, 8.5f, 0x05040cff, 0x181028ff },
   { "SPAZIO", "OCCHIO AL BUCO NERO!", 27, 15, 8, 60, 31337, 3.15f, 8, 0x04041aff, 0x1c0c3cff },
   { "TORNADO", "SCAPPA DAL VENTO!", 27, 15, 8, 60, 2024, 3.1f, 8, 0x4a5468ff, 0xb8b090ff } };
 static const int DX[4] = { 0, 1, 0, -1 }, DZ[4] = { -1, 0, 1, 0 };
