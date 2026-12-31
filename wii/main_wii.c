@@ -10,12 +10,13 @@
 #include <malloc.h>
 #include <math.h>
 #include "../src/plat.h"
-extern void gfx_video(int), gfx_init(void), gfx_end(void), gfx_usemode(int), gfx_info(char *, int); extern void *gfx_xfb(void); extern GXRModeObj *gfx_mode(void); extern int gfx_hz, gfx_modo, gfx_wide(void); extern unsigned char *core_voicebuf(void); extern int core_voice(int, int), core_voiceon(void);
+extern void gfx_video(int), gfx_init(void), gfx_end(void), gfx_usemode(int), gfx_info(char *, int); extern void *gfx_xfb(void); extern GXRModeObj *gfx_mode(void); extern int gfx_hz, gfx_modo, gfx_wide(void); extern unsigned char *core_voicebuf(void); extern void gfx_area(const int *); extern int gfx_tent, gfx_vivo(void); extern int core_voice(int, int), core_voiceon(void);
 static volatile int quit; static char dir[256] = "sd:/apps/PaninoCarino/";
 static FILE *op(const char *n, const char *m) { char b[330]; snprintf(b, 330, "%s%s", dir, n); return fopen(b, m); }
 static void plog(const char *s) { static int n; if (n++ > 60) return; FILE *f = op("registro.txt", n == 1 ? "w" : "a"); if (f) { fprintf(f, "%s\n", s); fclose(f); } }
 static int rint_(const char *n, int d) { FILE *f = op(n, "r"); if (f) { if (fscanf(f, "%d", &d) != 1) d = -1; fclose(f); } return d; } static void wint(const char *n, int v) { FILE *f = op(n, "w"); if (f) { fprintf(f, "%d\n", v); fclose(f); } }
 void p_save(const char *p, int n) { FILE *f = op("classifica.txt", "wb"); if (f) { fwrite(p, 1, n, f); fclose(f); } } int p_load(char *p, int m) { FILE *f = op("classifica.txt", "rb"); if (!f) return 0; int n = fread(p, 1, m, f); fclose(f); return n; }
+void p_area(const int *a, int save) { gfx_area(a); if (save) { FILE *f = op("schermo.txt", "w"); if (f) { fprintf(f, "%d %d %d %d\n", a[0], a[1], a[2], a[3]); fclose(f); } } }
 static struct { void *p; int n, hz; } sd[64]; static int ch = 1;
 void a_set(int s, const short *p, int n, int hz) { u32 b = (n * 2 + 31) & ~31; void *q = memalign(32, b); memset(q, 0, b); memcpy(q, p, n * 2); DCFlushRange(q, b); if (sd[s].p) free(sd[s].p); sd[s].p = q; sd[s].n = b; sd[s].hz = hz; }
 void a_play(int s, float v, float r) { if (s < 0 || s >= 64 || !sd[s].p) return; for (int i = 0; i < 15; i++) { ch = ch % 15 + 1; if (ASND_StatusVoice(ch) == SND_UNUSED) break; } int k = v * 255; if (k > 255) k = 255; ASND_SetVoice(ch, VOICE_MONO_16BIT, (int)(sd[s].hz * r), 0, sd[s].p, sd[s].n, k, k, NULL); } void a_stop(int s) {}
@@ -34,12 +35,12 @@ int main(int argc, char **argv) { SYS_SetResetCallback(onreset); SYS_SetPowerCal
 #ifdef AUTOTEST
   lv = rint_("prova.txt", 1);
 #endif
-  gfx_init(); core_init(gfx_wide() ? 16 / 9.f : 4 / 3.f, 0, lv); { FILE *f = op("VoceLuca.pcv", "rb"); if (f) { int n = fread(core_voicebuf(), 1, 262144, f); fclose(f); plog(core_voice(n, rint_("voce.txt", 1) != 0) ? "voce caricata" : "voce non valida"); } } char inf[300]; gfx_info(inf, 300); plog(inf); plog("motore pronto");
+  gfx_init(); core_init(gfx_wide() ? 16 / 9.f : 4 / 3.f, 0, lv); { FILE *f = op("VoceLuca.pcv", "rb"); if (f) { int n = fread(core_voicebuf(), 1, 262144, f); fclose(f); plog(core_voice(n, rint_("voce.txt", 1) != 0) ? "voce caricata" : "voce non valida"); } } { int a[4]; FILE *f = op("schermo.txt", "r"); int ok = 0; if (f) { ok = fscanf(f, "%d %d %d %d", a, a + 1, a + 2, a + 3) == 4; fclose(f); } core_area(ok ? a : NULL); } char inf[300]; gfx_info(inf, 300); plog(inf); plog("motore pronto");
   u64 t0 = gettime(); int nf = 0, von = core_voiceon(); float vt = 0, worst = 0, sum = 0; while (!quit) { int b = readpads(); u64 t = gettime(); float dt = ticks_to_microsecs(t - t0) / 1e6f; t0 = t; if (dt > .1f || !nf) dt = 1 / 60.f; int k = (int)(dt * gfx_hz + .5f); if (k < 1) k = 1; dt = k / (float)gfx_hz;
     if (vcomb) { vt += dt; if (vt > 1.5f) { vt = -2; gfx_usemode((gfx_modo + 1) % 3); wint("video.txt", gfx_modo); } b = 0; } else vt = 0;
 #ifdef AUTOTEST
-    b = (core_state() & 255) == 0 && nf % 40 < 3 && nf > 200 ? 1 : 0; if (nf == 900) b = B_VIEW; if (nf == 2400) quit = 1;
+    { int q = core_state() & 255; b = (q == 0 || q == 11) && nf % 40 < 3 && nf > 200 ? 1 : 0; if (q == 11 && nf < 60) b = nf & 1 ? B_RIGHT : 0; } if (nf == 900) b = B_VIEW; if (nf == 2400) quit = 1;
 #endif
-    u64 c0 = gettime(); core_frame(dt, b, 0, 0, 0, 0); gfx_end(); float ms = ticks_to_microsecs(gettime() - c0) / 1000.f; if (nf > 5) { sum += ms; if (ms > worst) worst = ms; } if (++nf == 2 || nf % 600 == 0) { gfx_info(inf, 300); plog(inf); snprintf(inf, 300, "disegni %d, stato %d, media %.1f ms, massimo %.1f ms", nf, core_state() & 255, nf > 6 ? sum / (nf - 6) : 0, worst); plog(inf); worst = 0; }
+    u64 c0 = gettime(); core_frame(dt, b, 0, 0, 0, 0); gfx_end(); { static int ok; if (!ok && nf > 3 && nf % 20 == 4 && nf < 130) { int v = gfx_vivo(); snprintf(inf, 300, "tentativo %d: punti disegnati %d", gfx_tent, v); plog(inf); if (v > 20) ok = 1; else gfx_tent = (gfx_tent + 1) % 3; } } float ms = ticks_to_microsecs(gettime() - c0) / 1000.f; if (nf > 5) { sum += ms; if (ms > worst) worst = ms; } if (++nf == 2 || nf % 600 == 0) { gfx_info(inf, 300); plog(inf); snprintf(inf, 300, "disegni %d, stato %d, media %.1f ms, massimo %.1f ms", nf, core_state() & 255, nf > 6 ? sum / (nf - 6) : 0, worst); plog(inf); worst = 0; }
     int o = core_voiceon(); if (o != von) { von = o; if (o) wint("voce.txt", o - 1); } if (rum > 0) { rum -= (int)(dt * 1000); if (rum <= 0) motors(0); } VIDEO_WaitVSync(); }
   motors(0); plog("uscita"); ASND_End(); VIDEO_SetBlack(TRUE); VIDEO_Flush(); VIDEO_WaitVSync(); fatUnmount("sd"); exit(0); }

@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: compila
         run: |
-          mkdir -p esito; docker run --rm -v $PWD:/w -w /w devkitpro/devkitppc:20230622 bash -c "./wii/build.sh && X='-DAUTOTEST -DBOT' B=out/wiit ./wii/build.sh; chmod -R a+rwX out" > esito/compila.txt 2>&1 || echo KO >> esito/compila.txt; cp out/wii/boot.dol esito/ || true
+          mkdir -p esito; docker run --rm -v $PWD:/w -w /w devkitpro/devkitppc:20250727 bash -c "./wii/build.sh && X='-DAUTOTEST -DBOT' B=out/wiit ./wii/build.sh; chmod -R a+rwX out" > esito/compila.txt 2>&1 || echo KO >> esito/compila.txt; cp out/wii/boot.dol esito/ || true
       - name: dolphin
         timeout-minutes: 25
         if: ${{ hashFiles('out/wiit/boot.dol') != '' }}

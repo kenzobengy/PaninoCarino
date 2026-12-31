@@ -18,6 +18,8 @@ void a_play(int slot, float vol, float pitch);
 void a_stop(int slot);
 void p_save(const char *p, int n); int p_load(char *p, int max);
 void p_rumble(int ms);
+void p_area(const int *a, int save);   // solo Wii: margini dell'immagine (sinistra, alto, destra, basso)
+void core_area(const int *a);          // solo Wii: margini salvati, NULL = prima volta
 // il gioco
 enum { B_FIRE = 1, B_VIEW = 2, B_PAUSE = 4, B_UP = 16, B_RIGHT = 32, B_DOWN = 64, B_LEFT = 128 };
 void core_init(float aspect, int touch, int startlevel);
