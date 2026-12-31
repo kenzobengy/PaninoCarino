@@ -44,7 +44,7 @@ static void load(int l) { lev = l; gen(); levelmesh(); nmk = LV[l].nm; memset(MK
   for (int z = 0; z < H; z++) for (int x = 0; x < W; x++) ncheese += cheese[z][x] = open_(x, z) && !pit[z][x] && x > 0 && x < W - 1; place(&P1, (W - 1) / 2, H - 2, open_((W - 1) / 2, H - 3) ? 0 : 1); if (cheese[P1.z][P1.x]) cheese[P1.z][P1.x] = 0, ncheese--;
   if (lev == 5) { int x = (W - 1) / 2; if (!open_(x, 1)) x = 1; place(&TN, x, 1, 2); TN.alive = 1; }
   torches(); homes(); static const float C[4][2] = { { .1f, .15f }, { .9f, .15f }, { .1f, .85f }, { .9f, .85f } }; for (int i = 0; i < 4; i++) { float best = 1e9f; int bxx = 1, bz = 1; for (int z = 1; z < H - 1; z++) for (int x = 1; x < W - 1; x++) if (open_(x, z) && !lavag[z][x] && !pit[z][x]) { float a = x - C[i][0] * (W - 1), b = z - C[i][1] * (H - 1), q = a * a + b * b; if (q < best) best = q, bxx = x, bz = z; } sn[i] = (Item){ 1, bxx, bz, 0 }; if (cheese[bz][bxx]) cheese[bz][bxx] = 0, ncheese--; } }
-static void newgame(void) { score = 0; lives = 3; recnew = -1; nolist = startl > 1; load(startl > 1 ? startl - 1 : 0); go(ST_INTRO); a_play(S_READY, .8f, 1); }
+static void showon(void); static void newgame(void) { if (startl == 99) { score = 0; nolist = 1; recnew = -1; showon(); return; } score = 0; lives = 3; recnew = -1; nolist = startl > 1; load(startl > 1 ? startl - 1 : 0); go(ST_INTRO); a_play(S_READY, .8f, 1); }
 // ---------- movimento sulle caselle ----------
 static int can(const Ent *e, int d) { int x, z; if (d < 0 || !nextc(e->x, e->z, d, &x, &z)) return 0; if (rock[z][x]) return 0; return e == &P1 ? 1 : mok(x, z); }
 static void pos(Ent *e) { float x = WX(e->x), z = WZ(e->z), y = 0; if (e->d >= 0) { int nx, nz; nextc(e->x, e->z, e->d, &nx, &nz); float t = e->t; if (e->lkf) { if (lev == 0) { float s = smooth(t); x = lerp(x, WX(nx), s); z = lerp(z, WZ(nz), s); y = sinf(PI * t) * 2.1f; } else { if (t > .5f) { x = WX(nx); z = WZ(nz); } } } else { x += DX[e->d] * t; z += DZ[e->d] * t; if (lev == 4) { if (pit[e->z][e->x]) y = cosf(t * PI / 2) * .75f; else if (pit[nz][nx]) y = sinf(t * PI / 2) * .75f; } } } else if (lev == 4 && pit[e->z][e->x]) y = .75f; if (e->jt > 0) y = mx(y, sinf(PI * (1 - e->jt)) * .98f); e->px = x; e->py = y; e->pz = z; }
@@ -253,7 +253,7 @@ u8_ *core_voicebuf(void) { return VB; } int core_voice(int n, int on) { voice = 
 void core_aspect(float a) { asp = a; if (a >= 1) { VH = 480; VW = 480 * a; } else { VW = 480; VH = 480 / a; } fitl = -1; }
 void core_touch(int on) { touch = on; }
 int core_state(void) { return st | paused << 8 | fp << 9 | bananas << 12; }
-void core_init(float a, int t, int sl) { core_aspect(a); touch = t; startl = sl > NLEV ? NLEV : sl; models(); sounds(); recload(); lev = 0; go(ST_TITLE); }
+void core_init(float a, int t, int sl) { core_aspect(a); touch = t; startl = sl == 99 ? 99 : sl > NLEV ? NLEV : sl; models(); sounds(); recload(); lev = 0; go(ST_TITLE); }
 #ifdef BOT
 #include "bot.h"
 #endif
