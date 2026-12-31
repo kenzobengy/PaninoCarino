@@ -3,7 +3,7 @@
 #include "things.h"
 #include "level.h"
 #include "audio.h"
-#define VERS "V03"
+#define VERS "V04"
 enum { ST_TITLE, ST_HOW, ST_TABLE, ST_INTRO, ST_PLAY, ST_DIE, ST_BORN, ST_CLEAR, ST_OVER, ST_WIN, ST_NAME, ST_POS, ST_SUCK };
 typedef struct { int x, z, d, want, lkf; float t, px, py, pz, yaw, v, run, seed; int alive, kind, stop; float jt, jcd, suck, stun, gone, gx, gy, gz; } Ent; // t: da 0 a 1 verso la casella dopo; lkf: volo su liana o portale
 static Ent P1, MK_[8], TN; static int broken; static float windt, moot; static int nmk, st, prev, fp, lives, score, hi, ncheese, bananas, chain, shield, paused, touch, startl, nolist; static int fpspd, pdir; static const float FS[3] = { .64f, .82f, 1 }; static float stt, T_, vf, vft, freeze, VW = 854, VH = 480, asp = 16 / 9.f, Rcur, safe, tsn, tch, tgr, tpi, hatspin, shake, evt, dark, mouth; static int evs, chs; static u8_ dist[MH][MW], dban[MH][MW], dtor[MH][MW];
@@ -174,7 +174,7 @@ static void posimg(int press) { int dx = (press & B_RIGHT ? 1 : 0) - (press & B_
   g_2d(VW, VH); add2 = 0; U32 Y = 0xffe02eff, R = 0xff3a2aff, L = 0xffffff50; rq(0, 0, VW, VH, 0x241050ff, 0x10082cff); rq(0, 0, VW, 5, Y, Y); rq(0, VH - 5, VW, 5, Y, Y); rq(0, 0, 5, VH, Y, Y); rq(VW - 5, 0, 5, VH, Y, Y); rq(VW / 2 - .5f, 10, 1, VH - 20, L, L); rq(10, VH / 2 - .5f, VW - 20, 1, L, L); if (!posc) { rq(0, 0, 70, 9, R, R); rq(0, 0, 9, 70, R, R); } else { rq(VW - 70, VH - 9, 70, 9, R, R); rq(VW - 9, VH - 70, 9, 70, R, R); }
   float p = VW > 700 ? 1.8f : 1.45f; txt("REGOLA SCHERMO", VW / 2, 84, p * 2, 0xfff27aff, 0xff7a10ff, 1); txt(posc ? "2 DI 2: ANGOLO IN BASSO A DESTRA" : "1 DI 2: ANGOLO IN ALTO A SINISTRA", VW / 2, 134, p * 1.15f, 0xffffffff, 0xff9a8aff, 1); txt("CON LA CROCE MUOVI L'ANGOLO ROSSO", VW / 2, 178, p, 0xffffffff, 0xc8d8ffff, 1); txt("FINCHÉ LA CORNICE GIALLA TOCCA I BORDI", VW / 2, 202, p, 0xffffffff, 0xc8d8ffff, 1); txt("DELLA TV E SI VEDE TUTTA", VW / 2, 226, p, 0xffffffff, 0xc8d8ffff, 1);
   char b[60], *o = b; static const char *N_[4] = { "SINISTRA ", "  ALTO ", "  DESTRA ", "  BASSO " }; for (int i = 0; i < 4; i++) o = num(app(o, N_[i]), area[i], 1); txt(b, VW / 2, 270, p * .85f, 0x9ab0d0ff, 0x9ab0d0ff, 1); txt(posc ? "2: FINITO    1: INDIETRO" : "2: AVANTI", VW / 2, 330, p * 1.2f, 0x9affa0ff, 0x30d050ff, 1);
-  if (press & B_FIRE && stt > .3f) { a_play(S_OK, .5f, 1); if (!posc) posc = 1, stt = 0; else { p_area(area, 1); go(ST_TITLE); } } else if (press & B_VIEW && posc) posc = 0; }
+  if (press & B_FIRE && stt > .3f) { a_play(S_OK, .5f, 1); if (!posc) posc = 1, stt = 0; else { p_area(area, 1); go(ST_TITLE); } } else if (press & (B_VIEW | B_THROW) && posc) posc = 0; }
 #endif
 static void title(int press) { static const char *M[5]; int id[5] = { 0, 1, 2 }, nm_ = 3; M[0] = "GIOCA"; M[1] = "CLASSIFICA"; M[2] = "COME SI GIOCA";
 #ifdef WII
@@ -189,7 +189,7 @@ static void how(void) { rq(0, 0, VW, VH, 0x0a1040ff, 0x2a0a3cff); int wide = VW 
   float p = wide ? 1.9f : 1.7f; for (int i = 0; i < 9; i++) { float x = wide ? (i % 2) * VW / 2 + 20 : 10, y = wide ? 66 + (i / 2) * 58 : 62 + i * 50; if (wide && i == 8) x = VW * .25f; icon(R[i].s, x + 26, y + 20, R[i].s == M_CHEESE ? 130 : R[i].s < 0 ? 44 : 64, .5f * sinf(T_ * 2 + i)); txt(R[i].a, x + 62, y + 3, p * 1.15f, 0xffffffff, 0xffd040ff, 0); txt(R[i].b, x + 62, y + 24, p * .9f, 0xc8d8ffff, 0xc8d8ffff, 0); }
   float y = VH - (wide ? 112 : 92); if (wide) y = VH - 116; 
 #ifdef WII
-  static const char *C[3] = { "CROCE: MUOVI    2: SALTA    B: LANCIA BANANA", "1: CAMBIA VISUALE    +: PAUSA    HOME: ESCI", "" };
+  static const char *C[3] = { "CROCE: MUOVI    2: SALTA    1: LANCIA BANANA", "B O A: CAMBIA VISUALE    +: PAUSA    HOME: ESCI", "" };
 #else
   const char *C[3]; C[0] = touch ? "TRASCINA IL DITO: MUOVI   TOCCA: SALTA" : "FRECCE: MUOVI   SPAZIO: SALTA   B: LANCIA BANANA"; C[1] = touch ? "TASTI: BANANA, VISUALE, PAUSA" : "V: CAMBIA VISUALE   P: PAUSA   F: SCHERMO INTERO"; C[2] = touch ? "" : "UN TASTO SOLO: 2 COLPI = BANANA, TIENI PREMUTO = VISUALE";
 #endif
