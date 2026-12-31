@@ -20,3 +20,9 @@ void bot_torch(int n) { for (int i = 0; i < n && i < ntor; i++) tor[i].on = 1, t
 // quante strade aperte ha adesso, e se e' chiuso fra i meteoriti
 int bot_open(void) { int n = 0; for (int d = 0; d < 4; d++) n += can(&P1, d); return P1.d >= 0 ? 9 : n; } float bot_px(void) { return P1.px * 100 + P1.pz + P1.py; } int bot_rocks(void) { int n = 0; for (int i = 0; i < 3; i++) n += met[i].on == 2; return n; } void bot_god(void) { bot_off = 1; safe = 99; tgr = 0; for (int i = 0; i < nmk; i++) MK_[i].stun = MK_[i].stun; }
 int bot_reach(void) { static u8_ D[MH][MW]; bfs(D, P1.x, P1.z, 0); int n = 0; for (int z = 0; z < H; z++) for (int x = 0; x < W; x++) n += D[z][x] != 255; return n; }
+// uva attiva e una scimmietta addosso: si mangia o si attraversa?
+int bot_uva(int snail, int stun, int ask) { int n = 0, m = -1; for (int i = 0; i < nmk; i++) if (MK_[i].alive) n++, m = i; if (!ask && m >= 0) { tgr = 6; safe = 0; tsn = snail ? 9 : 0; place(&MK_[m], P1.x, P1.z, 0); pos(&MK_[m]); MK_[m].stun = stun ? 1 : 0; } return n; }
+#ifdef __wasm__
+__attribute__((export_name("bot_show")))
+#endif
+void bot_show(float t) { score = 23450; showon(); stt = t; showdue = 9; for (int i = 0; i < 40; i++) fx(1 / 60.f); }
