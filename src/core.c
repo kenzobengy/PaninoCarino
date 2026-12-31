@@ -3,7 +3,7 @@
 #include "things.h"
 #include "level.h"
 #include "audio.h"
-#define VERS "V02"
+#define VERS "V03"
 enum { ST_TITLE, ST_HOW, ST_TABLE, ST_INTRO, ST_PLAY, ST_DIE, ST_BORN, ST_CLEAR, ST_OVER, ST_WIN, ST_NAME, ST_POS, ST_SUCK };
 typedef struct { int x, z, d, want, lkf; float t, px, py, pz, yaw, v, run, seed; int alive, kind, stop; float jt, jcd, suck, stun, gone, gx, gy, gz; } Ent; // t: da 0 a 1 verso la casella dopo; lkf: volo su liana o portale
 static Ent P1, MK_[8], TN; static int broken; static float windt, moot; static int nmk, st, prev, fp, lives, score, hi, ncheese, bananas, chain, shield, paused, touch, startl, nolist; static int fpspd, pdir; static const float FS[3] = { .64f, .82f, 1 }; static float stt, T_, vf, vft, freeze, VW = 854, VH = 480, asp = 16 / 9.f, Rcur, safe, tsn, tch, tgr, tpi, hatspin, shake, evt, dark, mouth; static int evs, chs; static u8_ dist[MH][MW], dban[MH][MW], dtor[MH][MW];

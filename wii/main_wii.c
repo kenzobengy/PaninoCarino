@@ -43,4 +43,4 @@ int main(int argc, char **argv) { SYS_SetResetCallback(onreset); SYS_SetPowerCal
 #endif
     u64 c0 = gettime(); core_frame(dt, b, 0, 0, 0, 0); gfx_end(); { static int ok; if (!ok && nf > 3 && nf % 20 == 4 && nf < 110) { int v = gfx_vivo(); snprintf(inf, 300, "tentativo %d: punti disegnati %d", gfx_tent, v); plog(inf); if (v > 20) ok = 1; else gfx_tent = (gfx_tent + 1) % 3; } } float ms = ticks_to_microsecs(gettime() - c0) / 1000.f; if (nf > 5) { sum += ms; if (ms > worst) worst = ms; } if (++nf == 2 || nf % 600 == 0) { gfx_info(inf, 300); plog(inf); snprintf(inf, 300, "disegni %d, stato %d, media %.1f ms, massimo %.1f ms", nf, core_state() & 255, nf > 6 ? sum / (nf - 6) : 0, worst); plog(inf); worst = 0; }
     int o = core_voiceon(); if (o != von) { von = o; if (o) wint("voce.txt", o - 1); } if (rum > 0) { rum -= (int)(dt * 1000); if (rum <= 0) motors(0); } VIDEO_WaitVSync(); }
-  motors(0); plog("uscita"); ASND_End(); VIDEO_SetBlack(TRUE); VIDEO_Flush(); VIDEO_WaitVSync(); fatUnmount("sd"); exit(0); }
+  motors(0); plog("uscita"); ASND_End(); fatUnmount("sd"); exit(0); }
