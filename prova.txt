@@ -1,0 +1,16 @@
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 2076 ms
+Starting: Intent { cmp=it.peppe.paninocarino/.Gioco }
+Status: ok
+LaunchState: COLD
+Activity: it.peppe.paninocarino/.Gioco
+TotalTime: 4461
+WaitTime: 4494
+Complete
+schermo 2400x1080
+Starting: Intent { cmp=it.peppe.paninocarino/.Gioco }
+Warning: Activity not started, its current task has been brought to the front
+  mCurrentFocus=null

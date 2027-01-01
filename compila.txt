@@ -1,0 +1,7 @@
+Note: src/Gioco.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+V3.0 Signer: certificate DN: CN=PaninoCarino, O=Giuseppe Madonia, C=IT
+V3.0 Signer: certificate SHA-256 digest: 8bcb4ed46833fa83b0da5e26c21452c7229aee1c9902eb8fab007b3da596e828
+package: name='it.peppe.paninocarino' versionCode='10' versionName='V10' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'26'
+targetSdkVersion:'35'
