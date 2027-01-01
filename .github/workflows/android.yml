@@ -1,0 +1,30 @@
+name: Android
+on: { push: { branches: [main], paths: ['index.html', 'android/**', '.github/workflows/android.yml'] } }
+concurrency: { group: android, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: compila
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" > /dev/null || true
+          mkdir -p esito; bash android/build.sh 2>&1 | tee esito/compila.txt; cp out/apk/*_V*.apk esito/; BT=$(cat out/apk/bt); cp $BT/lib/apksigner.jar $BT/zipalign esito/; cp $BT/lib64/libc++.so esito/ || true
+      - name: kvm
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: prova
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, emulator-options: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim', script: 'bash android/prova.sh > esito/prova.txt 2>&1' }
+      - name: release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=$(cat out/apk/versione); gh release view $V >/dev/null 2>&1 || gh release create $V --target $GITHUB_SHA --title "PaninoCarino $V" --notes "App Android di PaninoCarino $V. Scarica il file .apk e aprilo dal telefono."; gh release upload $V out/apk/PaninoCarino_$V.apk --clobber
+      - name: esito
+        if: always()
+        run: |
+          cd esito; git init -q -b android-esito; git config user.name ci; git config user.email ci@x; git add -A; git commit -qm esito; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} android-esito
