@@ -10,9 +10,9 @@
 #include <malloc.h>
 #include <math.h>
 #include "../src/plat.h"
-extern void gfx_video(int), gfx_init(void), gfx_end(void), gfx_usemode(int), gfx_info(char *, int); extern void *gfx_xfb(void); extern GXRModeObj *gfx_mode(void); extern int gfx_hz, gfx_modo, gfx_wide(void); extern unsigned char *core_voicebuf(void); extern void gfx_area(const int *); extern void gfx_textures(void); extern int gfx_qual, gfx_tent, gfx_vivo(void); extern int core_voice(int, int), core_voiceon(void);
+extern int gfx_torce(void); extern void gfx_video(int), gfx_init(void), gfx_end(void), gfx_usemode(int), gfx_info(char *, int); extern void *gfx_xfb(void); extern GXRModeObj *gfx_mode(void); extern int gfx_hz, gfx_modo, gfx_wide(void); extern unsigned char *core_voicebuf(void); extern void gfx_area(const int *); extern void gfx_textures(void); extern int gfx_qual, gfx_tent, gfx_vivo(void); extern int core_voice(int, int), core_voiceon(void);
 static volatile int quit; static char dir[256] = "sd:/apps/PaninoCarino/";
-#define VERSW "V09" // uguale a VERS in core.c
+#define VERSW "V10" // uguale a VERS in core.c
 static FILE *op(const char *n, const char *m) { char b[330]; snprintf(b, 330, "%s%s", dir, n); return fopen(b, m); }
 static char lb[6000]; static int ln, ldirty; static void lflush(void) { if (!ldirty) return; ldirty = 0; FILE *f = op("registro.txt", "w"); if (f) { fwrite(lb, 1, ln, f); fclose(f); } }
 static void plog(const char *s) { int n = strlen(s); if (ln + n + 2 > (int)sizeof lb) return; memcpy(lb + ln, s, n); ln += n; lb[ln++] = '\n'; ldirty = 1; } // in memoria: la SD si scrive solo nel menu e all'uscita, mai mentre si gioca
@@ -44,9 +44,13 @@ int main(int argc, char **argv) { SYS_SetResetCallback(onreset); SYS_SetPowerCal
   u64 t0 = gettime(); int nf = 0, von = core_voiceon(); float vt = 0, worst = 0, sum = 0; while (!quit) { int b = readpads(); u64 t = gettime(); float dt = ticks_to_microsecs(t - t0) / 1e6f; t0 = t; if (dt > .1f || !nf) dt = 1 / 60.f; int k = (int)(dt * gfx_hz + .5f); if (k < 1) k = 1; dt = k / (float)gfx_hz;
     { int q = core_state() & 255; if (q != 0 && q != 11) vcomb = 0; } if (vcomb) { vt += dt; if (vt > 1.5f) { vt = -2; gfx_usemode((gfx_modo + 1) % 3); wint("video.txt", gfx_modo); } b = 0; } else vt = 0;
 #ifdef AUTOTEST
-    { int q = core_state() & 255; b = (q == 0 || q == 11) && nf % 40 < 3 && nf > 200 ? 1 : 0; if (q == 11 && nf < 60) b = nf & 1 ? B_RIGHT : 0; } if (nf == 900 && !fin) b = B_VIEW; if (fin && nf == 480) bot_show(0); if (nf == 2400) quit = 1;
+    { int q = core_state() & 255; b = (q == 0 || q == 11) && nf % 40 < 3 && nf > 200 ? 1 : 0; if (q == 11 && nf < 60) b = nf & 1 ? B_RIGHT : 0; } if (nf == 900 && !fin) b = B_VIEW; { extern void bot_torch(int); if (!fin && (lv == 3 || lv == 4) && nf == 500) bot_torch(6); } if (fin && nf == 480) bot_show(0); if (nf == 2400) quit = 1;
 #endif
-    u64 c0 = gettime(); core_frame(dt, b, 0, 0, 0, 0); gfx_end(); { static int ok; if (!ok && nf > 3 && nf % 20 == 4 && nf < 110) { int v = gfx_vivo(); snprintf(inf, 300, "tentativo %d: punti disegnati %d", gfx_tent, v); plog(inf); if (v > 20) ok = 1; else gfx_tent = (gfx_tent + 1) % 3; } } float ms = ticks_to_microsecs(gettime() - c0) / 1000.f; if (nf > 5) { sum += ms; if (ms > worst) worst = ms; } if (++nf == 2 || nf % 3600 == 0 || (nf < 3000 && nf % 600 == 0)) { gfx_info(inf, 300); plog(inf); snprintf(inf, 300, "disegni %d, stato %d, media %.1f ms, massimo %.1f ms", nf, core_state() & 255, nf > 6 ? sum / (nf - 6) : 0, worst); plog(inf); worst = 0; }
-    { int q = core_state() & 255; static int pq; if (q != pq) { pq = q; if (q == 0 || q == 2) lflush(); } static int sl, tot; if (q == 4 && nf > 30) { tot++; if (k > 1) sl++; if (tot >= 300) { if (sl > 90 && gfx_qual) { gfx_qual = 0; snprintf(inf, 300, "rallenta (%d su 300, batteria %d): tolti riflessi e crepe", sl, p_batt()); plog(inf); } sl = tot = 0; } } }
+    u64 c0 = gettime(); core_frame(dt, b, 0, 0, 0, 0); gfx_end(); { static int ok; if (!ok && nf > 3 && nf % 20 == 4 && nf < 110) { int v = gfx_vivo(); snprintf(inf, 300, "tentativo %d: punti disegnati %d", gfx_tent, v); plog(inf); if (v > 20) ok = 1; else gfx_tent = (gfx_tent + 1) % 3; } } float ms = ticks_to_microsecs(gettime() - c0) / 1000.f; if (nf > 5) { sum += ms; if (ms > worst) worst = ms; } if (++nf == 2) { gfx_info(inf, 300); plog(inf); }
+    { static const char *LN[6] = { "giungla", "ghiaccio", "lava", "tempio", "spazio", "tornado" }; static u8 noq[8]; static int pq, pl = -1, fr, lt, sl, tot, mt; static float ls, lw; int cs = core_state(), q = cs & 255, lv_ = cs >> 20 & 7, in = q == 4 || q == 5 || q == 6 || q == 12; // riflessi provati a ogni livello e tolti solo dove la Wii non ce la fa
+      if (fr && (!in || lv_ != pl)) { if (fr > 60) { snprintf(inf, 300, "livello %d %s: %d disegni, media %.1f ms, massimo %.1f ms, lenti %d, torce %d, riflessi %s, pile %d", pl + 1, LN[pl], fr, ls / fr, lw, lt, mt, gfx_qual ? "si" : "no", p_batt()); plog(inf); } fr = lt = mt = 0; ls = lw = 0; }
+      if (q == 3 && lv_ != pl) { gfx_qual = !noq[lv_]; sl = tot = 0; } if (in || q == 3) pl = lv_;
+      if (q == 4) { int t = gfx_torce(); if (t > mt) mt = t; if (fr++ > 3) { ls += ms; if (ms > lw) lw = ms; } if (k > 1) lt++, sl++; if (++tot >= 150) { if (sl > 45 && gfx_qual) { gfx_qual = 0; noq[lv_] = 1; } sl = tot = 0; } }
+      if (q != pq) { pq = q; if (q == 0 || q == 2) lflush(); } }
     int o = core_voiceon(); if (o != von) { von = o; if (o) wint("voce.txt", o - 1); } if (rum > 0) { rum -= (int)(dt * 1000); if (rum <= 0) motors(0); } VIDEO_WaitVSync(); }
-  motors(0); plog("uscita"); lflush(); ASND_End(); fatUnmount("sd"); exit(0); }
+  motors(0); a_loop(0, 0, 1); VIDEO_WaitVSync(); plog("uscita"); lflush(); ASND_End(); fatUnmount("sd"); exit(0); }
