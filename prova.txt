@@ -1,0 +1,40 @@
+
+(flatpak run:3925): dconf-CRITICAL **: 18:14:28.518: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+
+(flatpak run:3925): dconf-CRITICAL **: 18:14:28.518: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+== 2
+avvio V10
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7679984
+motore pronto
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7643120
+tentativo 0: punti disegnati 2459
+
+(flatpak run:4116): dconf-CRITICAL **: 18:15:18.911: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+
+(flatpak run:4116): dconf-CRITICAL **: 18:15:18.912: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+== 3
+avvio V10
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7679984
+motore pronto
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7643120
+tentativo 0: punti disegnati 2459
+
+(flatpak run:4297): dconf-CRITICAL **: 18:16:09.141: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+
+(flatpak run:4297): dconf-CRITICAL **: 18:16:09.141: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+== 4
+avvio V10
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7679984
+motore pronto
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7643120
+tentativo 0: punti disegnati 2459
+
+(flatpak run:4462): dconf-CRITICAL **: 18:16:59.629: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+
+(flatpak run:4462): dconf-CRITICAL **: 18:16:59.629: unable to create file '/run/user/1001/dconf/user': Permission denied.  dconf will not work properly.
+== 6
+avvio V10
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7679984
+motore pronto
+video modo 1, pal 1, 60hz 1, prog 0, cavo 0, 16:9 1, vuoti 0, memoria 7643120
+tentativo 0: punti disegnati 2459
