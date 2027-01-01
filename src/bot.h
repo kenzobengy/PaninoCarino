@@ -39,3 +39,23 @@ void bot_back(void) { for (int i = 0; i < nmk; i++) if (i < 5) MK_[i].alive = 0,
 __attribute__((export_name("bot_luce")))
 #endif
 void bot_luce(void) { bot_off = 1; safe = 0; tor[0].on = 1; tor[0].t = 1; static u8_ D[MH][MW]; bfs(D, tor[0].x, tor[0].z, 0); int n = 0; for (int i = 0; i < nmk; i++) { float w = .8f + i * .8f, best = 9; int X = 1, Z = 1; for (int z = 1; z < H - 1; z++) for (int x = 1; x < W - 1; x++) if (open_(x, z)) { int used = 0; for (int k = 0; k < i; k++) used |= MK_[k].x == x && MK_[k].z == z; float a = x - tor[0].x, b = z - tor[0].z, q = fabsf(sqrtf(a * a + b * b) - w); if (!used && q < best) best = q, X = x, Z = z; } place(&MK_[i], X, Z, 2); MK_[i].stun = 99; n++; } }
+// mette PaninoCarino davanti a una lastra, in corsa verso di essa
+#ifdef __wasm__
+__attribute__((export_name("bot_ice")))
+#endif
+int bot_ice(int q) { bot_off = 1; safe = 99; for (int i = 0; i < nmk; i++) MK_[i].stun = 99; int c = 0; for (int z = 1; z < H - 1; z++) for (int x = 1; x < W - 1; x++) if (slk[z][x]) { int d = slk[z][x], X = x - DX[d], Z = z - DZ[d]; if (!open_(X, Z) || slk[Z][X]) continue; if (c++ == q) { place(&P1, X, Z, d); P1.want = chs = d; } } return c; }
+#ifndef __wasm__
+void bot_map(void) { for (int z = 0; z < H; z++) { for (int x = 0; x < W; x++) { int s = 0; for (int i = 0; i < 4; i++) s |= sn[i].x == x && sn[i].z == z; putchar(G[z][x] ? '#' : slk[z][x] ? "?-|"[slk[z][x]] : x == P1.x && z == P1.z ? 'P' : s ? 'L' : ' '); } putchar('\n'); } }
+#endif
+// PaninoCarino di fronte a un muro con una bomba; dopo lo scoppio: quante caselle aperte e se e' vivo
+int bot_bomb(int ask) { int n = 0; for (int z = 0; z < H; z++) for (int x = 0; x < W; x++) n += !G[z][x]; if (!ask) { bombs = 3; safe = 0; for (int i = 0; i < nmk; i++) MK_[i].stun = 99; } return n; }
+void bot_far(void) { place(&P1, 1, 1, 1); }
+#ifdef __wasm__
+__attribute__((export_name("bot_b")))
+#endif
+void bot_b(int f) { bot_off = 1; bot_bomb(0); if (f) P1.px = P1.px; }
+// incrocio in prima persona: una cosa diversa per ogni strada
+#ifdef __wasm__
+__attribute__((export_name("bot_cross")))
+#endif
+void bot_cross(int pw) { bot_off = 1; safe = 99; fp = 1; vf = 1; tsn = pw ? 9 : 0; for (int z = 3; z < H - 2; z++) for (int x = 3; x < W - 2; x++) if (exits(x, z) == 4) for (int d = 0; d < 4; d++) { int X = x - DX[d] * 2, Z = z - DZ[d] * 2; if (!open_(X, Z) || !open_(X + DX[d], Z + DZ[d])) continue; place(&P1, X, Z, d); P1.want = -1; chs = d; for (int i = 0; i < nmk; i++) MK_[i].alive = 0; for (int i = 0; i < 4; i++) sn[i].k = 0; int l = (d + 3) & 3, r = (d + 1) & 3; MK_[0].alive = MK_[3].alive = 1; place(&MK_[3], x + DX[l] * 2, z + DZ[l] * 2, 0); place(&MK_[0], x + DX[r] * 2, z + DZ[r] * 2, 0); MK_[0].stun = MK_[3].stun = 99; sn[0] = (Item){ 1, x + DX[d] * 2, z + DZ[d] * 2, 1 }; return; } }

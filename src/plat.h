@@ -18,12 +18,13 @@ void a_set(int slot, const short *p, int n, int hz);
 void a_play(int slot, float vol, float pitch);
 void a_pan(float p);                                                                  // -1 sinistra, 1 destra: vale per il prossimo suono
 void a_stop(int slot);
+void a_loop(int slot, float vol, float rate);                                         // musica che gira: chiamata di continuo, volume 0 = ferma
 void p_save(const char *p, int n); int p_load(char *p, int max);
 void p_rumble(int ms); void p_quit(void); int p_batt(void);   // pile del telecomando: percento, -1 non si sa, -2 staccato
 void p_area(const int *a, int save);   // solo Wii: margini dell'immagine (sinistra, alto, destra, basso)
 void core_area(const int *a);          // solo Wii: margini salvati, NULL = prima volta
 // il gioco
-enum { B_FIRE = 1, B_VIEW = 2, B_PAUSE = 4, B_THROW = 8, B_UP = 16, B_RIGHT = 32, B_DOWN = 64, B_LEFT = 128, B_HOLD = 256, B_HOME = 512 }; // B_HOLD: comando con un tasto solo, tenuto premuto cambia visuale
+enum { B_FIRE = 1, B_VIEW = 2, B_PAUSE = 4, B_THROW = 8, B_UP = 16, B_RIGHT = 32, B_DOWN = 64, B_LEFT = 128, B_HOLD = 256, B_HOME = 512, B_BOMB = 1024 }; // B_HOLD: comando con un tasto solo, tenuto premuto cambia visuale
 void core_init(float aspect, int touch, int startlevel);
 void core_aspect(float a); void core_touch(int on);
 void core_frame(float dt, int buttons, float tapx, float tapy, int tap, int ch);      // tap in 0..1
