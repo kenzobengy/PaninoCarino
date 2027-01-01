@@ -34,3 +34,8 @@ void bot_cow(void) { for (int i = 0; i < 3; i++) if (met[i].on == 2) rock[met[i]
 __attribute__((export_name("bot_back")))
 #endif
 void bot_back(void) { for (int i = 0; i < nmk; i++) if (i < 5) MK_[i].alive = 0, MK_[i].suck = MK_[i].gone = 0, MK_[i].back = i < 2 ? 1.4f : 0; tgrow = 60; tstage = 3; }
+// scimmiette ferme a distanze diverse da una torcia accesa, con PaninoCarino lontano
+#ifdef __wasm__
+__attribute__((export_name("bot_luce")))
+#endif
+void bot_luce(void) { bot_off = 1; safe = 0; tor[0].on = 1; tor[0].t = 1; static u8_ D[MH][MW]; bfs(D, tor[0].x, tor[0].z, 0); int n = 0; for (int i = 0; i < nmk; i++) { float w = .8f + i * .8f, best = 9; int X = 1, Z = 1; for (int z = 1; z < H - 1; z++) for (int x = 1; x < W - 1; x++) if (open_(x, z)) { int used = 0; for (int k = 0; k < i; k++) used |= MK_[k].x == x && MK_[k].z == z; float a = x - tor[0].x, b = z - tor[0].z, q = fabsf(sqrtf(a * a + b * b) - w); if (!used && q < best) best = q, X = x, Z = z; } place(&MK_[i], X, Z, 2); MK_[i].stun = 99; n++; } }

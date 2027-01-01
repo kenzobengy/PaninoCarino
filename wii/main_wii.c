@@ -12,6 +12,7 @@
 #include "../src/plat.h"
 extern void gfx_video(int), gfx_init(void), gfx_end(void), gfx_usemode(int), gfx_info(char *, int); extern void *gfx_xfb(void); extern GXRModeObj *gfx_mode(void); extern int gfx_hz, gfx_modo, gfx_wide(void); extern unsigned char *core_voicebuf(void); extern void gfx_area(const int *); extern void gfx_textures(void); extern int gfx_qual, gfx_tent, gfx_vivo(void); extern int core_voice(int, int), core_voiceon(void);
 static volatile int quit; static char dir[256] = "sd:/apps/PaninoCarino/";
+#define VERSW "V08" // uguale a VERS in core.c
 static FILE *op(const char *n, const char *m) { char b[330]; snprintf(b, 330, "%s%s", dir, n); return fopen(b, m); }
 static char lb[6000]; static int ln, ldirty; static void lflush(void) { if (!ldirty) return; ldirty = 0; FILE *f = op("registro.txt", "w"); if (f) { fwrite(lb, 1, ln, f); fclose(f); } }
 static void plog(const char *s) { int n = strlen(s); if (ln + n + 2 > (int)sizeof lb) return; memcpy(lb + ln, s, n); ln += n; lb[ln++] = '\n'; ldirty = 1; } // in memoria: la SD si scrive solo nel menu e all'uscita, mai mentre si gioca
@@ -33,7 +34,7 @@ static int readpads(void) { int b = 0; vcomb = 0; WPAD_ScanPads(); gcpad = PAD_S
     h = PAD_ButtonsHeld(i); if ((h & PAD_TRIGGER_L) && (h & PAD_TRIGGER_R)) vcomb = 1; b |= four(PAD_StickX(i) / 72.f, -PAD_StickY(i) / 72.f); H(PAD_BUTTON_LEFT, B_LEFT); H(PAD_BUTTON_RIGHT, B_RIGHT); H(PAD_BUTTON_UP, B_UP); H(PAD_BUTTON_DOWN, B_DOWN); H(PAD_BUTTON_A, B_FIRE); H(PAD_BUTTON_X | PAD_BUTTON_Y, B_THROW); H(PAD_BUTTON_B, B_VIEW); H(PAD_BUTTON_START, B_PAUSE); } return b; }
 static void onreset(u32 a, void *b) { (void)a; (void)b; quit = 1; } static void onpower(void) { quit = 1; }
 int main(int argc, char **argv) { SYS_SetResetCallback(onreset); SYS_SetPowerCallback(onpower); int sdok = fatInitDefault(); if (argc > 0 && argv && argv[0]) { char *s = strrchr(argv[0], '/'); if (s && strchr(argv[0], ':') && s - argv[0] < 240) { memcpy(dir, argv[0], s - argv[0] + 1); dir[s - argv[0] + 1] = 0; } }
-  gfx_video(sdok ? rint_("video.txt", -1) : -1); GXRModeObj *rm = gfx_mode(); CON_Init(gfx_xfb(), 20, 20, rm->fbWidth, rm->xfbHeight, rm->fbWidth * VI_DISPLAY_PIX_SZ); printf("\n\n   PANINOCARINO\n   Caricamento...\n"); WPAD_Init(); PAD_Init(); WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS); ASND_Init(); ASND_Pause(0); plog("avvio");
+  gfx_video(sdok ? rint_("video.txt", -1) : -1); GXRModeObj *rm = gfx_mode(); CON_Init(gfx_xfb(), 20, 20, rm->fbWidth, rm->xfbHeight, rm->fbWidth * VI_DISPLAY_PIX_SZ); printf("\n\n   PANINOCARINO\n   Caricamento...\n"); WPAD_Init(); PAD_Init(); WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS); ASND_Init(); ASND_Pause(0); plog("avvio " VERSW);
   int lv = 1;
 #ifdef AUTOTEST
   lv = rint_("prova.txt", 1); extern void bot_show(float); int fin = lv == 7; if (fin) lv = 6;
