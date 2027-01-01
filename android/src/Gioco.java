@@ -10,6 +10,8 @@ import java.io.ByteArrayInputStream;
 /** PaninoCarino per Android: la stessa pagina del sito, dentro l'app, senza bisogno di internet. */
 public class Gioco extends Activity {
   static final String CASA = "https://paninocarino.app/";
+  // mette in pausa; se PaninoCarino sta morendo o rinascendo aspetta che si torni a giocare
+  static final String PAUSA = "window.pausa=function(){clearTimeout(window._pt);var s=_x.core_state();if((s&511)===4)_pcb(4);else if([3,5,6,12].indexOf(s&255)>=0)window._pt=setTimeout(pausa,60)};";
   WebView w;
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -31,9 +33,9 @@ public class Gioco extends Activity {
   void schermo() { w.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) schermo(); }
   // se arriva una telefonata o si cambia app: gioco in pausa e musica ferma
-  @Override protected void onPause() { w.evaluateJavascript("try{if((_x.core_state()&511)===4)_pcb(4);if(ac)ac.suspend()}catch(e){}", null); w.onPause(); super.onPause(); }
+  @Override protected void onPause() { w.evaluateJavascript(PAUSA + "try{pausa();if(ac)ac.suspend()}catch(e){}", null); w.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); w.onResume(); w.evaluateJavascript("try{if(ac)ac.resume()}catch(e){}", null); }
   @Override protected void onDestroy() { w.destroy(); super.onDestroy(); }
   // tasto indietro: pausa durante il gioco, torna al titolo dalle altre schermate, esce dal titolo
-  @Override public void onBackPressed() { w.evaluateJavascript("(function(){try{var s=_x.core_state()&255;if(s===0)return 1;_pcb(4);return 0}catch(e){return 1}})()", r -> { if ("1".equals(r)) finish(); }); }
+  @Override public void onBackPressed() { w.evaluateJavascript(PAUSA + "(function(){try{var s=_x.core_state()&255;if(s===0)return 1;if(s>=3&&s<=6&&s!==4||s===12)pausa();else _pcb(4);return 0}catch(e){return 1}})()", r -> { if ("1".equals(r)) finish(); }); }
 }
